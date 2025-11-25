@@ -1,0 +1,54 @@
+# Task Planner Workflow - MLE-Agent Integration
+name: task-planner
+description: "Transform advisor suggestions into granular, executable task breakdown. Receives human-reviewed suggestions and produces detailed task list for the Coder workflow. Requires Human Review before development begins."
+author: "BMad"
+
+# Critical variables from config
+config_source: "{project-root}/{bmad_folder}/bmm/config.yaml"
+output_folder: "{config_source}:output_folder"
+user_name: "{config_source}:user_name"
+communication_language: "{config_source}:communication_language"
+user_skill_level: "{config_source}:user_skill_level"
+document_output_language: "{config_source}:document_output_language"
+story_dir: "{config_source}:sprint_artifacts"
+date: system-generated
+
+story_file: "" # Explicit story path; auto-discovered if empty
+sprint_artifacts: "{config_source}:sprint_artifacts"
+sprint_status: "{sprint_artifacts}/sprint-status.yaml || {output_folder}/sprint-status.yaml"
+
+# Task Planner specific inputs
+advisor_suggestions: "{sprint_artifacts}/{{story_key}}.advisor-suggestions.md"
+context_file: "{story_dir}/{{story_key}}.context.xml"
+
+# Task breakdown configuration
+planner_config:
+  task_granularity: "fine"  # coarse | medium | fine
+  include_test_tasks: true
+  include_documentation_tasks: false
+  max_subtasks_per_task: 5
+  estimate_complexity: true  # Add complexity estimates to tasks
+
+# Smart input file references
+input_file_patterns:
+  architecture:
+    description: "System architecture and decisions"
+    whole: "{output_folder}/*architecture*.md"
+    sharded: "{output_folder}/*architecture*/*.md"
+    load_strategy: "FULL_LOAD"
+  tech_spec:
+    description: "Technical specification for this epic"
+    whole: "{output_folder}/tech-spec*.md"
+    sharded: "{sprint_artifacts}/tech-spec-epic-*.md"
+    load_strategy: "SELECTIVE_LOAD"
+
+# Output - updates story file Tasks/Subtasks section
+output_file: "{sprint_artifacts}/{{story_key}}.task-breakdown.md"
+
+# Workflow components
+installed_path: "{project-root}/{bmad_folder}/bmm/workflows/4-implementation/task-planner"
+instructions: "{installed_path}/instructions.md"
+validation: "{installed_path}/checklist.md"
+
+standalone: true
+web_bundle: false

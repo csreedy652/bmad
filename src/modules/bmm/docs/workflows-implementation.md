@@ -1,12 +1,16 @@
 # BMM Implementation Workflows (Phase 4)
 
-**Reading Time:** ~8 minutes
+**Reading Time:** ~12 minutes
 
 ## Overview
 
 Phase 4 (Implementation) workflows manage the iterative sprint-based development cycle using a **story-centric workflow** where each story moves through a defined lifecycle from creation to completion.
 
 **Key principle:** One story at a time, move it through the entire lifecycle before starting the next.
+
+**Two Workflow Options:** BMM now supports two implementation approaches:
+1. **Traditional Flow:** `develop-story` → `code-review` → `story-done`
+2. **MLE-Agent Flow:** `advisor` → `task-planner` → `coder` ↔ `debugger` → `reporter` → `story-done`
 
 ---
 
@@ -126,6 +130,16 @@ graph TB
 | **correct-course**             | SM    | When issues arise                | Handle significant mid-sprint changes       |
 | **workflow-status**            | Any   | Anytime                          | Check "what should I do now?"               |
 
+### MLE-Agent Workflow (Alternative)
+
+| Workflow          | Agent | When                           | Purpose                                       |
+| ----------------- | ----- | ------------------------------ | --------------------------------------------- |
+| **advisor**       | DEV   | Per story (after story-ready)  | Analyze story + codebase, generate suggestions |
+| **task-planner**  | DEV   | After advisor (human reviewed) | Break suggestions into granular tasks         |
+| **coder**         | DEV   | After planner (human reviewed) | Implement tasks with auto-debugger loop       |
+| **debugger**      | DEV   | Auto or manual per task        | Validate via tests, linting, sandbox          |
+| **reporter**      | DEV   | After all tasks complete       | Generate implementation summary               |
+
 ---
 
 ## Agent Roles
@@ -145,7 +159,9 @@ graph TB
 
 ### DEV (Developer) - Implementation and Quality
 
-**Workflows:** develop-story, code-review, story-done
+**Traditional Workflows:** develop-story, code-review, story-done
+
+**MLE-Agent Workflows:** advisor, task-planner, coder, debugger, reporter, story-done
 
 **Responsibilities:**
 
@@ -153,6 +169,8 @@ graph TB
 - Perform senior developer code reviews
 - Mark stories complete and advance queue
 - Ensure quality and adherence to standards
+- (MLE) Analyze requirements and generate implementation suggestions
+- (MLE) Break down tasks and validate implementation in sandbox
 
 ---
 
@@ -206,6 +224,154 @@ Stories move through these states in the sprint status file:
 
 - Run `workflow-status` anytime to check progress
 - Run `correct-course` if significant changes needed
+
+---
+
+## MLE-Agent Workflow (Alternative Implementation Flow)
+
+The MLE-Agent workflow provides a more structured approach to story implementation, inspired by machine learning engineering agent patterns. It breaks the implementation process into specialized phases with explicit human review checkpoints.
+
+### MLE-Agent Flow Diagram
+
+```mermaid
+%%{init: {'theme':'base', 'themeVariables': { 'primaryColor':'#fff','primaryTextColor':'#000','primaryBorderColor':'#000','lineColor':'#000','fontSize':'16px','fontFamily':'arial'}}}%%
+graph TB
+    subgraph MLE["<b>MLE-AGENT STORY IMPLEMENTATION</b>"]
+        direction TB
+
+        StoryReady["Story Ready for Dev"]
+
+        subgraph Analysis["<b>ANALYSIS PHASE</b>"]
+            Advisor["<b>DEV: advisor</b><br/>Analyze story + RAG codebase<br/>Generate suggestions"]
+            HumanReview1["<b>HUMAN REVIEW 1</b><br/>Review suggestions<br/>Approve approach"]
+        end
+
+        subgraph Planning["<b>PLANNING PHASE</b>"]
+            Planner["<b>DEV: task-planner</b><br/>Break into granular tasks"]
+            HumanReview2["<b>HUMAN REVIEW 2</b><br/>Review task breakdown<br/>Approve tasks"]
+        end
+
+        subgraph Implementation["<b>IMPLEMENTATION PHASE</b>"]
+            Coder["<b>DEV: coder</b><br/>Implement tasks"]
+            Debugger["<b>DEV: debugger</b><br/>Validate in sandbox"]
+        end
+
+        subgraph Completion["<b>COMPLETION PHASE</b>"]
+            Reporter["<b>DEV: reporter</b><br/>Generate summary"]
+            StoryDone["<b>DEV: story-done</b><br/>Mark complete"]
+        end
+
+        StoryReady --> Advisor
+        Advisor --> HumanReview1
+        HumanReview1 --> Planner
+        Planner --> HumanReview2
+        HumanReview2 --> Coder
+        Coder --> Debugger
+        Debugger -->|Pass| Coder
+        Debugger -->|Fail| Coder
+        Coder -->|All tasks done| Reporter
+        Reporter --> StoryDone
+    end
+
+    style Analysis fill:#e3f2fd,stroke:#1565c0,stroke-width:2px,color:#000
+    style Planning fill:#c5e1a5,stroke:#33691e,stroke-width:2px,color:#000
+    style Implementation fill:#f3e5f5,stroke:#6a1b9a,stroke-width:2px,color:#000
+    style Completion fill:#ffcc80,stroke:#e65100,stroke-width:2px,color:#000
+    style HumanReview1 fill:#ffcdd2,stroke:#c62828,stroke-width:2px,color:#000
+    style HumanReview2 fill:#ffcdd2,stroke:#c62828,stroke-width:2px,color:#000
+```
+
+### When to Use MLE-Agent Workflow
+
+Choose MLE-Agent workflow when:
+- Story is complex with multiple possible implementation approaches
+- You want explicit human review of suggestions before coding
+- Project benefits from detailed task breakdown
+- Sandbox validation/debugging is important
+- You want comprehensive implementation documentation
+
+Choose Traditional workflow when:
+- Story is straightforward with clear implementation path
+- Quick turnaround is prioritized
+- Team is familiar with codebase patterns
+- Story has well-defined tasks already
+
+### MLE-Agent Workflow Components
+
+#### 1. Advisor
+**Purpose:** Analyze story requirements against codebase to generate implementation suggestions.
+
+**Features:**
+- Optional RAG integration for codebase search
+- Data preview functions for understanding existing patterns
+- Confidence-rated suggestions with alternatives
+- Risk assessment and dependency identification
+
+**Output:** `{story_key}.advisor-suggestions.md`
+
+**Human Review Required:** Yes - approve approach before proceeding
+
+#### 2. Task Planner
+**Purpose:** Transform approved suggestions into granular, executable task breakdown.
+
+**Features:**
+- Hierarchical task structure (Tasks → Subtasks)
+- Dependency ordering
+- Complexity estimation
+- Test task generation
+
+**Output:** `{story_key}.task-breakdown.md` + Updates story Tasks/Subtasks section
+
+**Human Review Required:** Yes - approve task breakdown before coding
+
+#### 3. Coder
+**Purpose:** Execute task breakdown by implementing code changes.
+
+**Features:**
+- Task-by-task implementation
+- Automatic debugger invocation after each task
+- File boundary enforcement
+- Progress tracking in story file
+
+**Loops with:** Debugger (for validation)
+
+#### 4. Debugger
+**Purpose:** Validate implementation through execution and testing.
+
+**Features:**
+- Static analysis (linting, type checking)
+- Test execution with focused scope
+- Sandbox code execution
+- Similar issue search for fix suggestions
+
+**Output:** `{story_key}.debug-report.md`
+
+**Returns:** PASS / FAIL / PARTIAL to Coder
+
+#### 5. Reporter
+**Purpose:** Generate comprehensive implementation summary.
+
+**Features:**
+- Executive summary for stakeholders
+- Technical details for developers
+- Test coverage metrics
+- Changelog entry generation
+
+**Output:** `{story_key}.implementation-summary.md` + `{story_key}.changelog.md`
+
+### MLE-Agent Sprint Flow
+
+**Per Story (MLE-Agent approach):**
+
+1. SM runs `create-story` (same as traditional)
+2. SM runs `story-ready-for-dev` (mark story ready)
+3. DEV runs `advisor` → generates suggestions
+4. **HUMAN REVIEW:** Approve suggestions, resolve decisions
+5. DEV runs `task-planner` → generates task breakdown
+6. **HUMAN REVIEW:** Approve task breakdown
+7. DEV runs `coder` → implements (auto-loops with debugger)
+8. DEV runs `reporter` → generates summary
+9. DEV runs `story-done` → marks complete
 
 ---
 
@@ -290,6 +456,21 @@ A: DEV runs `develop-story` to make fixes, re-runs tests, then runs `code-review
 
 **Q: When do I run validations?**
 A: Validations are optional quality gates. Use them when you want independent review of epic tech specs, story drafts, or story context before proceeding.
+
+**Q: How do I switch between Traditional and MLE-Agent workflow?**
+A: Both workflows are available on the DEV agent menu. Choose based on story complexity. You can use different workflows for different stories.
+
+**Q: Do I need to run advisor for every story?**
+A: Only if using MLE-Agent workflow. For Traditional workflow, use `develop-story` directly.
+
+**Q: What if debugger keeps failing?**
+A: After 3 consecutive failures, debugger suggests stopping for manual investigation. Check the debug report for root cause analysis.
+
+**Q: Can I skip human review checkpoints in MLE workflow?**
+A: Not recommended. Human reviews after advisor and planner are designed to catch issues early. You can pre-approve by editing the output files.
+
+**Q: How do I enable/disable RAG in advisor?**
+A: Set `enable_rag: true/false` in the advisor workflow.yaml or specify in project config.
 
 ---
 

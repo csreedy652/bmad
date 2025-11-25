@@ -1,0 +1,55 @@
+# Coder Workflow - MLE-Agent Integration
+name: coder
+description: "Execute task breakdown by implementing code changes. Receives approved task breakdown from Planner and produces deliverable code. Loops with Debugger for validation."
+author: "BMad"
+
+# Critical variables from config
+config_source: "{project-root}/{bmad_folder}/bmm/config.yaml"
+output_folder: "{config_source}:output_folder"
+user_name: "{config_source}:user_name"
+communication_language: "{config_source}:communication_language"
+user_skill_level: "{config_source}:user_skill_level"
+document_output_language: "{config_source}:document_output_language"
+story_dir: "{config_source}:sprint_artifacts"
+date: system-generated
+
+story_file: "" # Explicit story path; auto-discovered if empty
+context_file: "{story_dir}/{{story_key}}.context.xml"
+sprint_artifacts: "{config_source}:sprint_artifacts"
+sprint_status: "{sprint_artifacts}/sprint-status.yaml || {output_folder}/sprint-status.yaml"
+
+# Coder specific inputs
+task_breakdown: "{sprint_artifacts}/{{story_key}}.task-breakdown.md"
+advisor_suggestions: "{sprint_artifacts}/{{story_key}}.advisor-suggestions.md"
+
+# Coder configuration
+coder_config:
+  auto_run_debugger: true  # Automatically invoke debugger after each task
+  commit_per_task: false  # Create git commit after each task completion
+  strict_file_boundaries: true  # Only modify files listed in task breakdown
+
+# Smart input file references
+input_file_patterns:
+  architecture:
+    description: "System architecture and decisions"
+    whole: "{output_folder}/*architecture*.md"
+    sharded: "{output_folder}/*architecture*/*.md"
+    load_strategy: "FULL_LOAD"
+  tech_spec:
+    description: "Technical specification for this epic"
+    whole: "{output_folder}/tech-spec*.md"
+    sharded: "{sprint_artifacts}/tech-spec-epic-*.md"
+    load_strategy: "SELECTIVE_LOAD"
+  ux_design:
+    description: "UX design specification (if UI)"
+    whole: "{output_folder}/*ux*.md"
+    sharded: "{output_folder}/*ux*/*.md"
+    load_strategy: "FULL_LOAD"
+
+# Workflow components
+installed_path: "{project-root}/{bmad_folder}/bmm/workflows/4-implementation/coder"
+instructions: "{installed_path}/instructions.md"
+validation: "{installed_path}/checklist.md"
+
+standalone: true
+web_bundle: false

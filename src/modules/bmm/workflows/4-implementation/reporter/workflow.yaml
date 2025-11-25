@@ -1,0 +1,44 @@
+# Reporter Workflow - MLE-Agent Integration
+name: reporter
+description: "Generate comprehensive implementation summary from completed code. Takes deliverable code from Coder/Debugger and produces summary documentation for stakeholders and future reference."
+author: "BMad"
+
+# Critical variables from config
+config_source: "{project-root}/{bmad_folder}/bmm/config.yaml"
+output_folder: "{config_source}:output_folder"
+user_name: "{config_source}:user_name"
+communication_language: "{config_source}:communication_language"
+user_skill_level: "{config_source}:user_skill_level"
+document_output_language: "{config_source}:document_output_language"
+story_dir: "{config_source}:sprint_artifacts"
+date: system-generated
+
+story_file: "" # Explicit story path; auto-discovered if empty
+sprint_artifacts: "{config_source}:sprint_artifacts"
+sprint_status: "{sprint_artifacts}/sprint-status.yaml || {output_folder}/sprint-status.yaml"
+
+# Reporter specific inputs
+advisor_suggestions: "{sprint_artifacts}/{{story_key}}.advisor-suggestions.md"
+task_breakdown: "{sprint_artifacts}/{{story_key}}.task-breakdown.md"
+debug_report: "{sprint_artifacts}/{{story_key}}.debug-report.md"
+
+# Reporter configuration
+reporter_config:
+  summary_depth: "standard"  # brief | standard | detailed
+  include_code_snippets: true
+  include_test_coverage: true
+  include_metrics: true
+  generate_changelog_entry: true
+  audience: "technical"  # technical | mixed | non-technical
+
+# Output artifacts
+implementation_summary: "{sprint_artifacts}/{{story_key}}.implementation-summary.md"
+changelog_entry: "{sprint_artifacts}/{{story_key}}.changelog.md"
+
+# Workflow components
+installed_path: "{project-root}/{bmad_folder}/bmm/workflows/4-implementation/reporter"
+instructions: "{installed_path}/instructions.md"
+validation: "{installed_path}/checklist.md"
+
+standalone: true
+web_bundle: false

@@ -1,0 +1,45 @@
+# Debugger Workflow - MLE-Agent Integration
+name: debugger
+description: "Validate code implementation through sandbox execution, test running, and static analysis. Receives code from Coder and returns validation results. Can trigger coder loop for fixes."
+author: "BMad"
+
+# Critical variables from config
+config_source: "{project-root}/{bmad_folder}/bmm/config.yaml"
+output_folder: "{config_source}:output_folder"
+user_name: "{config_source}:user_name"
+communication_language: "{config_source}:communication_language"
+user_skill_level: "{config_source}:user_skill_level"
+document_output_language: "{config_source}:document_output_language"
+story_dir: "{config_source}:sprint_artifacts"
+date: system-generated
+
+story_file: "" # Explicit story path; auto-discovered if empty
+sprint_artifacts: "{config_source}:sprint_artifacts"
+sprint_status: "{sprint_artifacts}/sprint-status.yaml || {output_folder}/sprint-status.yaml"
+
+# Debugger specific inputs
+task_id: "" # Passed from coder, or validate all
+modified_files: "" # Comma-separated list of files to validate
+
+# Debugger configuration
+debugger_config:
+  run_tests: true
+  run_linting: true
+  run_type_check: true
+  sandbox_execution: true  # Execute in sandbox environment
+  search_similar_issues: true  # Search codebase for similar error patterns
+  max_fix_attempts: 3
+  test_command: "" # Auto-detect if empty
+  lint_command: "" # Auto-detect if empty
+  type_check_command: "" # Auto-detect if empty
+
+# Output artifact
+debug_report: "{sprint_artifacts}/{{story_key}}.debug-report.md"
+
+# Workflow components
+installed_path: "{project-root}/{bmad_folder}/bmm/workflows/4-implementation/debugger"
+instructions: "{installed_path}/instructions.md"
+validation: "{installed_path}/checklist.md"
+
+standalone: true
+web_bundle: false
